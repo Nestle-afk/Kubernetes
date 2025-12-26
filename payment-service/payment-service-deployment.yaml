@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-service
+  namespace: microservices
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: payment-service
+  template:
+    metadata:
+      labels:
+        app: payment-service
+    spec:
+      containers:
+        - name: payment-service
+          image: arcan1ne/payment-service:v5
+          ports:
+            - containerPort: 8002
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: local
+            - name: MONGO_URI
+              value: mongodb://root:rootpassword@mongodb:27017/payment_db?authSource=admin
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              value: kafka-broker:9092
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8002
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8002
+            initialDelaySeconds: 15
+            periodSeconds: 5
